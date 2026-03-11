@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: produccion_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: produccion_db
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin123
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - produccion_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # RabbitMQ Message Broker
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    container_name: produccion_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    ports:
+      - "5673:5672"   # AMQP port
+      - "15673:15672" # Management UI
+    networks:
+      - produccion_network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # FastAPI Application
+  api:
+    build: .
+    container_name: produccion_api
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin123
+      MYSQL_DATABASE: produccion_db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASSWORD: admin123
+      RABBITMQ_QUEUE: ordenes_produccion
+    ports:
+      - "8001:8000"
+    volumes:
+      - ./core:/app/core
+      - ./application:/app/application
+      - ./infrastructure:/app/infrastructure
+      - ./app:/app/app
+      - ./frontend:/app/frontend
+      - ./ordenes_tex:/app/ordenes_tex
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - produccion_network
+    restart: unless-stopped
+
+  # RabbitMQ Consumer Worker
+  worker:
+    build: .
+    container_name: produccion_worker
+    command: python -m app.workers.orden_consumer
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin123
+      MYSQL_DATABASE: produccion_db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: admin
+      RABBITMQ_PASSWORD: admin123
+      RABBITMQ_QUEUE: ordenes_produccion
+    volumes:
+      - ./core:/app/core
+      - ./application:/app/application
+      - ./infrastructure:/app/infrastructure
+      - ./app:/app/app
+      - ./ordenes_tex:/app/ordenes_tex
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - produccion_network
+    restart: unless-stopped
+
+networks:
+  produccion_network:
+    driver: bridge
+
+volumes:
+  mysql_data:

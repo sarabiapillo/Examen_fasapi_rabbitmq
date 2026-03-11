@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Producción</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container-fluid px-4">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="bi bi-factory"></i> Sistema de Gestión de Órdenes de Producción</h1>
+                <p class="subtitle"><i class="bi bi-diagram-3"></i> Gestión integral de producción con RabbitMQ y MySQL</p>
+            </div>
+        </header>
+
+        <!-- Formulario de Creación -->
+        <section class="form-section">
+            <h2><i class="bi bi-file-earmark-plus"></i> Nueva Orden de Producción</h2>
+            <form id="ordenForm" class="orden-form">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="idOrden"><i class="bi bi-upc-scan"></i> ID de Orden *</label>
+                            <input type="text" class="form-control" id="idOrden" name="idOrden" placeholder="ORD-2024-008" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="producto"><i class="bi bi-box-seam"></i> Producto *</label>
+                            <input type="text" class="form-control" id="producto" name="producto" placeholder="Ej: Tornillo M8x20, Engranaje Z40..." required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="cantidad"><i class="bi bi-123"></i> Cantidad *</label>
+                            <input type="number" class="form-control" id="cantidad" name="cantidad" placeholder="1000" min="1" required>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">
+                    <i class="bi bi-plus-circle"></i> Crear Orden
+                </button>
+            </form>
+        </section>
+
+        <!-- Buscador y Filtros -->
+        <section class="search-section">
+            <div class="row align-items-center">
+                <div class="col-md-10">
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary">
+                            <i class="bi bi-search text-light"></i>
+                        </span>
+                        <input type="text" class="form-control" id="searchInput" placeholder="Buscar por ID, producto o estado...">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-secondary w-100" onclick="cargarOrdenes()">
+                        <i class="bi bi-arrow-clockwise"></i> Actualizar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lista de Órdenes -->
+        <section class="ordenes-section">
+            <div class="section-header">
+                <h2><i class="bi bi-list-check"></i> Órdenes de Producción</h2>
+                <span id="totalOrdenes" class="badge bg-primary">0 órdenes</span>
+            </div>
+            <div id="ordenesList" class="ordenes-list">
+                <!-- Las órdenes se cargarán aquí dinámicamente -->
+            </div>
+        </section>
+
+        <!-- Modal de Edición -->
+        <div class="modal fade" id="editModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark border-secondary">
+                    <div class="modal-header bg-primary">
+                        <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Editar Orden de Producción</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form id="editForm">
+                        <div class="modal-body">
+                            <input type="hidden" id="editOrdenId">
+                            <div class="mb-3">
+                                <label for="editProducto" class="form-label"><i class="bi bi-box-seam"></i> Producto</label>
+                                <input type="text" class="form-control" id="editProducto" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editCantidad" class="form-label"><i class="bi bi-123"></i> Cantidad</label>
+                                <input type="number" class="form-control" id="editCantidad" min="1" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editEstado" class="form-label"><i class="bi bi-flag"></i> Estado</label>
+                                <select class="form-select" id="editEstado">
+                                    <option value="PENDIENTE">PENDIENTE</option>
+                                    <option value="EN_PROCESO">EN PROCESO</option>
+                                    <option value="COMPLETADO">COMPLETADO</option>
+                                    <option value="CANCELADO">CANCELADO</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div id="toast" class="toast align-items-center border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body" id="toastBody"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p><i class="bi bi-gear-fill"></i> Sistema de Gestión de Producción - 2024 | API: <span id="apiStatus" class="status-dot"></span></p>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+
+\geometry{margin=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Orden de Producción - ORD-2024-002}
+\fancyhead[R]{Sistema de Gestión}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+    {\Huge\textbf{ORDEN DE PRODUCCIÓN}\\[0.5cm]}
+    {\LARGE\textbf{ORD-2024-002}\\[2cm]}
+    
+    \begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,width=0.8\textwidth]
+        \centering
+        \textbf{Información de la Orden}\\[0.5cm]
+        \begin{tabular}{ll}
+            \textbf{Producto:} & Engranaje Z40 \\
+            \textbf{Cantidad:} & 500 unidades \\
+            \textbf{Estado:} & PENDIENTE \\
+            \textbf{Fecha:} & 11/03/2026 01:56 \\
+        \end{tabular}
+    \end{tcolorbox}
+    
+    \vfill
+    {\large Sistema de Gestión de Producción}
+    \vspace{1cm}
+    {\large \today}
+\end{titlepage}
+
+\newpage
+
+\section{Detalles de la Orden}
+
+\subsection{Pasos de Fabricación}
+\begin{enumerate}
+    \item \textbf{Recepción de Materia Prima}: 30min
+    \item \textbf{Preparación y Corte}: 1h
+    \item \textbf{Proceso de Fabricación}: 5h
+    \item \textbf{Control de Calidad}: 45min
+    \item \textbf{Empaquetado}: 30min
+    \item \textbf{Almacenamiento}: 15min
+\end{enumerate}
+
+\subsection{Materiales Requeridos}
+\begin{itemize}
+    \item Materia prima para Engranaje Z40
+    \item Material de empaquetado
+    \item Etiquetas
+\end{itemize}
+
+
+\end{document}
